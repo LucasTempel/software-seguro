@@ -1,0 +1,7 @@
+En un XSS Reflejado o Almacenado, el payload viaja en la petición HTTP hacia el servidor y vuelve incrustado dentro del código HTML de la respuesta. En cambio, en el DOM-Based XSS la vulnerabilidad ocurre íntegramente del lado del cliente dentro del navegador de la víctima, sin que el servidor llegue a procesar ni enterarse del código malicioso.
+
+### El comportamiento del fragmento `#` y `location.hash`
+
+Por estándar del protocolo HTTP, todo lo que se escribe después del símbolo numeral `#` en una URL corresponde al fragmento del cliente y el navegador jamás lo envía a través de la red en la petición HTTP hacia el servidor. Si un atacante envía un enlace como `https://sitio.com/panel#<img src="x" onerror="alert(1)">`, la petición que viaja por internet y pasa por los controles perimetrales es simplemente un `GET /panel` limpio. Como el payload nunca sale del navegador ni viaja en los paquetes de red, los WAF y los sistemas IPS no tienen nada malicioso que analizar ni bloquear.
+
+La explotación se produce una vez que el navegador recibe la página legítima y ejecuta su propio código JavaScript. El problema aparece cuando el script del frontend toma datos de una fuente controlada por el usuario como `location.hash` y los inserta sin sanitizar dentro de una función o propiedad peligrosa que modifica el árbol del documento en tiempo real, como `innerHTML` o `document.write`. Al volcar ese contenido directamente en el DOM, el navegador interpreta el texto del fragmento como etiquetas HTML activas y ejecuta el JavaScript inyectado localmente.
